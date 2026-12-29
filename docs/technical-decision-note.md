@@ -25,8 +25,8 @@ A failed model is not registered. A passed model still needs approval before it 
 
 ## Foundation model safety
 
-- My code removes emails, phone numbers and NIC numbers from the planner's note.
-- Bedrock Guardrails hides names and addresses, and blocks harmful text.
+- My code removes emails, phone numbers, NIC numbers and likely names from the planner's note.
+- Bedrock Guardrails is a second check for names and addresses, and it also blocks harmful text. In my test it missed a name, so I added name removal to my code.
 - The answer is checked before the planner sees it. It must have the correct format, match the predicted risk, and have no new numbers or personal details.
 
 These checks cannot find every mistake, so the planner makes the final decision.

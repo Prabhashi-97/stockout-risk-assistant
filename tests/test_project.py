@@ -89,6 +89,20 @@ def test_redact_finds_common_formats(text):
     assert redact(f"Call {text} today")[1]
 
 
+@pytest.mark.parametrize("text", ["Contact Kamal Fernando before noon", "Please call Nimal", "W.D. Silva is late",
+                                  "Spoke to Mr. Perera today", "Ask Dr. Saman de Silva", "Ruwan Jayasuriya will reply"])
+def test_redact_finds_names_without_bedrock(text):
+    safe, found = redact(text)
+    assert "NAME" in found
+    assert not any(name in safe for name in ("Kamal", "Fernando", "Nimal", "Silva", "Perera", "Saman", "Ruwan", "Jayasuriya"))
+
+
+@pytest.mark.parametrize("text", ["Contact the supplier.", "Check the supplier delay.", "Stock is low. The supplier may be late.",
+                                  "Contact Supplier about the delivery."])
+def test_redact_keeps_normal_sentences(text):
+    assert redact(text) == (text, [])
+
+
 def test_redact_keeps_normal_stock_numbers():
     text = "120 units, 30 a day, 7 days, order 4500 on 2026-12-28"
     assert redact(text) == (text, [])

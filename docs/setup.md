@@ -17,7 +17,7 @@ Upload the project zip using **Actions > Upload file**. Then run:
 ```bash
 unzip stockout-risk-assistant.zip
 cd stockout-risk-assistant
-export AWS_REGION=ap-south-1
+export AWS_REGION=ap-south-1 AWS_RETRY_MODE=adaptive AWS_MAX_ATTEMPTS=15
 ```
 
 If CloudShell closes, open it again, go to the project folder and run the `export` line again.

@@ -15,5 +15,3 @@
 | Dependency failure | Results when Bedrock or the endpoint is not available | [Failures](../evidence/15-failures.png) |
 | Architecture diagram | System design | [Diagram](architecture.png) |
 | Repository and instructions | Project overview and setup steps | [README](../README.md), [Setup](setup.md) |
-| Demonstration | Recorded demo | ADD VIDEO LINK HERE |
-| Cleanup | No endpoint left in AWS | [Cleanup](../evidence/16-cleanup.png) |

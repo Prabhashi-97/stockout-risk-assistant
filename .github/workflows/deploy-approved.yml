@@ -1,0 +1,43 @@
+name: Deploy approved model
+
+on:
+  workflow_dispatch:
+    inputs:
+      model_package_arn:
+        description: Approved versioned SageMaker model package ARN
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: project-sagemaker-deployment
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    env:
+      PROJECT_ACCOUNT_ID: ${{ vars.PROJECT_ACCOUNT_ID }}
+      PROJECT_STACK: ${{ vars.PROJECT_STACK }}
+      AWS_MODEL_EXECUTION_ROLE_ARN: ${{ vars.AWS_MODEL_EXECUTION_ROLE_ARN }}
+      MODEL_PACKAGE_ARN: ${{ inputs.model_package_arn }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Assume the project account deployment role
+        uses: aws-actions/configure-aws-credentials@v6.3.0
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          role-duration-seconds: 3600
+          role-skip-session-tagging: true
+          aws-region: ${{ vars.AWS_REGION }}
+          allowed-account-ids: ${{ vars.PROJECT_ACCOUNT_ID }}
+      - name: Deploy and verify the approved model package
+        run: bash scripts/deploy-approved.sh "$MODEL_PACKAGE_ARN"

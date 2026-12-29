@@ -1,0 +1,8 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Model Package Group for SageMaker project releases
+Resources:
+  ProjectModelPackageGroup:
+    Type: AWS::SageMaker::ModelPackageGroup
+    Properties:
+      ModelPackageGroupName: !Ref AWS::StackName
+      ModelPackageGroupDescription: Versioned stock-out risk models

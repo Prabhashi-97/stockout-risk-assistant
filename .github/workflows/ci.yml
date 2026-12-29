@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: pip install -r requirements.txt -r requirements-app.txt pytest cfn-lint
+      - name: Check shell scripts and AWS templates
+        run: |
+          for script in scripts/*.sh; do bash -n "$script"; done
+          cfn-lint --regions ap-south-1 -- infra/*.yaml
+      - name: Show the registration gate passing and failing
+        run: python scripts/local-gate-test.py
+      - name: Run tests
+        run: pytest -q
+      - name: Build both containers
+        run: |
+          docker build --target training -t stockout:training .
+          docker build --target serving -t stockout:serving .
+      - name: Train and serve inside the containers
+        run: |
+          mkdir -p artifacts
+          docker run --rm -e PROJECT_MODEL_VERSION=ci \
+            -v "$PWD/data:/opt/ml/input/data/train:ro" -v "$PWD/artifacts:/opt/ml/model" stockout:training
+          docker run -d --name serving -p 8080:8080 -v "$PWD/artifacts:/opt/ml/model:ro" stockout:serving
+          for attempt in $(seq 20); do curl -fs localhost:8080/ping && break; sleep 1; done
+          curl -fsS -H 'Content-Type: application/json' --data-binary @events/item-high-risk.json \
+            localhost:8080/invocations | tee result.json
+          grep -q '"modelVersion": "ci"' result.json

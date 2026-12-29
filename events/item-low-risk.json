@@ -1,0 +1,9 @@
+{
+  "item_id": "ITEM-9002",
+  "stock_on_hand": 900,
+  "avg_daily_sales": 25,
+  "sales_variability": 0.15,
+  "supplier_lead_days": 5,
+  "open_order_qty": 100,
+  "supplier_on_time_rate": 0.95
+}
